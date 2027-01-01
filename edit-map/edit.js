@@ -21,7 +21,17 @@ async function latest() {
 
 const hash = async code => { const e = new TextEncoder(), k = await crypto.subtle.importKey('raw', e.encode(code), 'PBKDF2', false, ['deriveBits']); return [...new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode('map-editor-gopi-malathi'), iterations: 300000 }, k, 256))].map(b => b.toString(16).padStart(2, '0')).join(''); };
 const enter = () => { $('gate').hidden = true; $('tool').hidden = false; return editor(); };
-$('gateform').onsubmit = async e => { e.preventDefault(); const b = $('enter'); b.disabled = true; const ok = await hash($('code').value.trim()) === CODE; b.disabled = false; if (ok) { sessionStorage.setItem(OPEN, '1'); return enter(); } $('wrong').hidden = false; $('code').select(); };
+// the page opens as soon as the fourth digit is typed; Enter and the button work too
+let checking = false;
+async function unlock() {
+  if (checking) return; checking = true; const b = $('enter'), wrong = t => { $('wrong').textContent = t; $('wrong').hidden = false; $('code').value = ''; $('code').focus(); };
+  b.textContent = 'Opening…'; $('wrong').hidden = true;
+  try { if (await hash($('code').value.trim()) !== CODE) wrong('That code is not right. Try again.'); else { try { sessionStorage.setItem(OPEN, '1'); } catch {} await enter(); } }
+  catch (e) { console.error(e); $('tool').hidden = true; $('gate').hidden = false; wrong('The page could not open. Reload it and try again. (' + e.message + ')'); }
+  b.textContent = 'Open'; checking = false;
+}
+$('gateform').onsubmit = e => { e.preventDefault(); unlock(); };
+$('code').oninput = () => { if ($('code').value.trim().length === 4) unlock(); };
 if (self !== top) document.body.replaceChildren(); else if (sessionStorage.getItem(OPEN)) enter(); else { $('gate').hidden = false; $('code').focus(); }
 
 async function editor() {
