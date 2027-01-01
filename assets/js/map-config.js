@@ -2,7 +2,7 @@
 window.MAP = {
   "sections": [
     { "style": "tide", "page": "coast" },
-    { "style": "rings", "page": "text" },
+    { "style": "names", "page": "text" },
     { "style": "neighbors", "page": "social" },
     { "style": "motion", "page": "speed" },
     { "style": "figure", "page": "rules" },
