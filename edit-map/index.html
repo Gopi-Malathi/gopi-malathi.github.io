@@ -16,10 +16,10 @@
 <script defer src="../assets/js/map-config.js"></script>
 <script defer src="../assets/js/styles.js"></script>
 <script defer src="../assets/js/atlas.js"></script>
-<script defer src="edit.js"></script>
+<script defer src="edit.js?v=2"></script>
 </head>
 <body>
-<main class="gate" id="gate" hidden><form id="gateform"><h1>Edit the map</h1><label for="code">Code</label><input id="code" type="password" inputmode="numeric" autocomplete="off" required><button id="enter">Open</button><p class="bad" id="wrong" role="alert" hidden>That code is not right.</p></form></main>
+<main class="gate" id="gate" hidden><form id="gateform"><h1>Edit the map</h1><label for="code">4-digit code</label><input id="code" type="password" inputmode="numeric" autocomplete="off" required><button id="enter">Open</button><p class="bad" id="wrong" role="alert" hidden>That code is not right.</p></form></main>
 <main class="tool" id="tool" hidden>
 <section class="panel" aria-label="Sections"><div class="head"><h1 id="nlabel">Map sections</h1><div class="count"><button type="button" id="less" aria-label="One fewer section">−</button><output id="n" for="range"></output><button type="button" id="more" aria-label="One more section">+</button><input id="range" type="range" min="2" max="12" aria-labelledby="nlabel"></div></div>
 <div class="scroll"><ul class="rows" id="rows"></ul></div>
