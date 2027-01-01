@@ -30,10 +30,11 @@ export const sections = [
   { id: 'community', title: 'Community', text: ['AI & OSM Birds of a Feather, workshop at State of the Map US, 2026.'] }
 ];
 
-// id      which territory and drawing style the project uses. Do not change.
+// id      a short name the map settings use for this project. Do not change.
 // slug    the page address: /projects/<slug>/
 // text    the abstract. Leave it as [] and the page says an abstract is on the way.
-// style   the caption under the map, explaining how it is drawn
+// note    optional sentence added to the caption under the map
+// The map's sections and styles are set in map-config.json, not here.
 export const projects = [
   { id: 'ai', slug: 'ai-assisted-mapping',
     title: 'Contributor responses to AI-assisted mapping',
@@ -42,8 +43,7 @@ export const projects = [
     text: [
       'A mixed-methods empirical study exploring OSM contributors’ responses to the introduction and use of AI-assisted mapping, tagging, and validation tools.',
       'This study aims to offer implications for the design and deployment of AI-assisted mapping tools in OSM, and for human-AI collaboration in crowdsourcing environments where participation carries epistemic value beyond just task completion.'
-    ],
-    style: 'Dashed outlines are simulated AI suggestions over real buildings.' },
+    ] },
 
   { id: 'text', slug: 'geoparsing-civic-texts',
     title: 'Geoparsing civic texts with LLMs',
@@ -52,8 +52,7 @@ export const projects = [
     text: [
       'An empirical study evaluating the capabilities of LLMs to geoparse and geocode complex natural language spatial references within civic texts, such as community needs assessments and city council resolutions.',
       'It will also explore how inference-time interventions and Human-in-the-Loop (HITL) approaches can leverage human geospatial reasoning to fine-tune LLMs for these tasks.'
-    ],
-    style: 'Streets are drawn only with their names.' },
+    ] },
 
   { id: 'rules', slug: 'bending-the-rules',
     title: 'From the Fear of “adding noise to the data” to the confidence to “bend the rules”',
@@ -61,8 +60,7 @@ export const projects = [
     question: 'When do mappers follow the rules, and when do they bend them?',
     kind: 'GeoJournal, 2026',
     text: [],
-    links: [['Read the publication', 'https://link.springer.com/article/10.1007/s10708-026-11641-4'], ['Read the preprint', 'https://drive.google.com/file/d/17DaRDRYZ9ZMmP1WJQlo2ya78_2UVG9Gi/view']],
-    style: 'Every building is an outline, except those revised three or more times, which are solid.' },
+    links: [['Read the publication', 'https://link.springer.com/article/10.1007/s10708-026-11641-4'], ['Read the preprint', 'https://drive.google.com/file/d/17DaRDRYZ9ZMmP1WJQlo2ya78_2UVG9Gi/view']] },
 
   { id: 'coast', slug: 'coastal-commons',
     title: 'Democratizing State-Led Land Use Mapping',
@@ -71,7 +69,7 @@ export const projects = [
     kind: 'Pratt Institute, 2021',
     text: [],
     links: [['Read the publication', 'https://www.proquest.com/docview/2624656319']],
-    style: 'The water is drawn in detail and the city is left quiet. This is Brooklyn’s shore, not Chennai’s.' },
+    note: 'The map shows Brooklyn, not Chennai.' },
 
   { id: 'quality', slug: 'good-quality-data',
     title: 'What is “Good” Quality OSM Data?',
@@ -79,26 +77,22 @@ export const projects = [
     question: 'What does “good” map data mean to the people who make it?',
     kind: 'Poster, State of the Map US 2025',
     text: [],
-    links: [['View the poster', 'https://drive.google.com/file/d/11mHXqaDl85kHD73Kx-4e8gyz8Kzi_v3h/view?usp=sharing']],
-    style: 'Darker buildings have been revised more often. More revisions do not always mean better data.' },
+    links: [['View the poster', 'https://drive.google.com/file/d/11mHXqaDl85kHD73Kx-4e8gyz8Kzi_v3h/view?usp=sharing']] },
 
   { id: 'social', slug: 'social-life-of-osm-data',
     title: 'The Social Life of OSM Data',
     question: 'What social life does map data lead?',
     kind: 'Talk, State of the Map US 2026',
-    text: [],
-    style: 'Each dot is a building. Lines join neighbors last edited in the same month.' },
+    text: [] },
 
   { id: 'speed', slug: 'mapping-at-the-speed-of-ai',
     title: 'Mapping at the Speed of AI',
     subtitle: 'Balancing Efficiency, Agency, and Engagement in OSM',
     question: 'What is gained, and what is given up, when mapping speeds up?',
     kind: 'Poster, State of the Map US 2026',
-    text: [],
-    style: 'Only movement is drawn. The bigger the road, the longer the stroke.' }
+    text: [] }
 ];
 
 export const ui = {
-  hint: 'One Brooklyn, mapped seven ways. Each is a project.',
   pending: 'An abstract for this project is on the way.'
 };

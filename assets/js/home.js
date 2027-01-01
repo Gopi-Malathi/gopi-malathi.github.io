@@ -1,21 +1,22 @@
 (() => {
-  const host = document.getElementById('map'), hint = document.getElementById('hint'), rows = {}, phone = matchMedia('(max-width:860px)');
-  const card = document.createElement('div'); card.className = 'card'; card.innerHTML = '<b></b><span></span><a>Open project</a>';
-  const [q, t, open] = card.children, href = id => `projects/${PROJECTS.find(p => p.id === id).slug}/`;
+  const host = document.getElementById('map'), rows = {}, phone = matchMedia('(max-width:860px)');
+  const card = document.createElement('div'); card.className = 'card'; card.innerHTML = '<b></b><span></span><a></a>';
+  const [q, t, open] = card.children, href = p => p.href || `projects/${p.slug}/`;
   document.querySelectorAll('.list a').forEach(a => { rows[a.dataset.id] = a; });
-  const place = id => {
-    if (phone.matches) { const low = id === 'social' || id === 'speed'; card.style.transform = ''; card.style.top = low ? '10px' : 'auto'; card.style.bottom = low ? 'auto' : '10px'; return; }
-    card.style.top = card.style.bottom = ''; const [x, y, ax, ay] = atlas.spot(id), w = card.offsetWidth, h = card.offsetHeight, keep = (v, m) => Math.max(16, Math.min(m - 16, v));
-    card.style.transform = `translate(${keep(x - w * ax, atlas.w - w)}px,${keep(y - h * ay, atlas.h - h)}px)`;
+  const place = i => {
+    if (phone.matches) { const top = atlas.middle(i)[1] > atlas.h * .55; card.style.transform = ''; card.style.top = top ? '10px' : 'auto'; card.style.bottom = top ? 'auto' : '10px'; return; }
+    card.style.top = card.style.bottom = ''; const [x, y] = atlas.spot(i, card.offsetWidth, card.offsetHeight); card.style.transform = `translate(${x}px,${y}px)`;
   };
-  const atlas = new Atlas(host, { href, onActive(id) {
-    for (const k in rows) rows[k].classList.toggle('lit', k === id); card.classList.toggle('show', !!id); hint.style.opacity = id ? 0 : 1; if (!id) return;
-    const p = PROJECTS.find(x => x.id === id); q.textContent = p.question; t.textContent = p.title; open.href = href(id); place(id);
+  const atlas = new Atlas(host, { config: MAP, href, onActive(i) {
+    const p = i === null ? null : Atlas.pageOf(atlas.sections[i].page); for (const k in rows) rows[k].classList.toggle('lit', !!p && k === p.id); card.classList.toggle('show', !!p); if (!p) return;
+    q.textContent = p.question || p.title; t.textContent = p.question ? p.title : ''; t.hidden = !p.question; open.textContent = p.question ? 'Open project' : 'Open'; open.href = href(p); place(i);
   } });
-  host.append(hint, host.querySelector('.osm'), card);
+  host.append(host.querySelector('.osm'), card);
+  const show = id => { const i = atlas.indexOf(id); atlas.activate(i < 0 ? null : i); };
   for (const id in rows) { const a = rows[id];
-    a.addEventListener('pointerenter', e => e.pointerType !== 'touch' && atlas.activate(id)); a.addEventListener('pointerleave', e => e.pointerType !== 'touch' && atlas.activate(null));
-    a.addEventListener('focus', () => a.matches(':focus-visible') && atlas.activate(id)); a.addEventListener('blur', () => atlas.activate(null)); }
-  const swatches = () => { for (const id in rows) atlas.swatch(rows[id].querySelector('canvas'), id); }; swatches(); document.fonts.load('700 20px Figtree').then(swatches);
+    a.addEventListener('pointerenter', e => e.pointerType !== 'touch' && show(id)); a.addEventListener('pointerleave', e => e.pointerType !== 'touch' && atlas.activate(null));
+    a.addEventListener('focus', () => a.matches(':focus-visible') && show(id)); a.addEventListener('blur', () => atlas.activate(null)); }
+  const swatches = () => { document.getElementById('simulated').hidden = !atlas.sections.some(s => s.style === 'suggested'); for (const id in rows) { const i = atlas.indexOf(id); rows[id].classList.toggle('off', i < 0); if (i >= 0) atlas.swatch(rows[id].querySelector('canvas'), i); } }; swatches(); document.fonts.load('700 20px Figtree').then(swatches);
   document.addEventListener('keydown', e => e.key === 'Escape' && atlas.activate(null)); addEventListener('pageshow', e => e.persisted && atlas.activate(null));
+  window.applyMap = config => { atlas.configure(config); swatches(); };
 })();
