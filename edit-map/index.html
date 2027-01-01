@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Edit the map</title>
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="edit.css">
+<script defer src="../assets/js/map-data.js"></script>
+<script defer src="../assets/js/map.js"></script>
+<script defer src="../assets/js/projects.js"></script>
+<script defer src="../assets/js/map-config.js"></script>
+<script defer src="../assets/js/styles.js"></script>
+<script defer src="../assets/js/atlas.js"></script>
+<script defer src="edit.js"></script>
+</head>
+<body>
+<main class="gate" id="gate" hidden><form id="gateform"><h1>Edit the map</h1><label for="code">Code</label><input id="code" type="password" inputmode="numeric" autocomplete="off" required><button id="enter">Open</button><p class="bad" id="wrong" role="alert" hidden>That code is not right.</p></form></main>
+<main class="tool" id="tool" hidden>
+<section class="panel" aria-label="Sections"><div class="head"><h1 id="nlabel">Map sections</h1><div class="count"><button type="button" id="less" aria-label="One fewer section">−</button><output id="n" for="range"></output><button type="button" id="more" aria-label="One more section">+</button><input id="range" type="range" min="2" max="12" aria-labelledby="nlabel"></div></div>
+<div class="scroll"><ul class="rows" id="rows"></ul></div>
+<div class="foot"><p id="status" role="status"></p><div class="acts"><button type="button" class="main" id="save">Publish to website</button><button type="button" id="mix">Mix styles</button><button type="button" id="undo">Undo changes</button></div><div class="keyline"><button type="button" id="keyopen">GitHub key</button><button type="button" id="lock">Lock this page</button></div></div></section>
+<section class="stage" aria-label="Preview"><div class="views" role="group" aria-label="Preview size"><button type="button" data-v="map" aria-pressed="true">Map</button><button type="button" data-v="desk" aria-pressed="false">Home page</button><button type="button" data-v="phone" aria-pressed="false">Phone</button></div><div id="atlas"></div><iframe id="frame" title="Home page preview" hidden></iframe></section>
+<section class="panel" aria-label="Styles"><div class="head"><h2 id="forname"></h2><p id="about"></p></div><div class="scroll"><div class="grid" id="grid" role="radiogroup" aria-labelledby="forname"></div></div></section>
+</main>
+<dialog id="keys" aria-labelledby="keytitle"><form id="keyform"><h2 id="keytitle">Your GitHub key</h2>
+<p>The key lets this page publish to your website. You need to add it once on each device.</p>
+<ol><li><a href="https://github.com/settings/personal-access-tokens/new?name=Website+map&amp;description=Publishes+map+changes+to+my+website&amp;target_name=Gopi-Malathi&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener">Create a key on GitHub</a>. The name, 90-day limit and permission should already be filled in.</li><li>Under “Repository access”, choose “Only select repositories”, then “gopi-malathi.github.io”.</li><li>Check that “Contents” is set to “Read and write”, then generate the key and copy it.</li><li>Paste it here.</li></ol>
+<label for="key">Key</label><input id="key" type="password" autocomplete="off" spellcheck="false" required>
+<label class="tick"><input type="checkbox" id="keep" checked><span>Remember it in this browser. Use this only on your own device.</span></label>
+<p class="bad" id="keybad" role="alert" hidden></p>
+<div class="acts"><button class="main" id="keysave">Use this key</button><button type="button" id="keycancel">Cancel</button><button type="button" id="forget" hidden>Remove saved key</button></div></form></dialog>
+</body>
+</html>

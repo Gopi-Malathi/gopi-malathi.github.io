@@ -8,7 +8,14 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&
 const rich = s => esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+|mailto:[^)\s]+)\)/g, '<a href="$2">$1</a>');
 const para = l => l.map(t => `<p>${rich(t)}</p>`).join('\n');
 
-fs.writeFileSync('assets/js/projects.js', '/* Written by build.mjs from content.mjs. Do not edit. */\nwindow.PROJECTS = ' + JSON.stringify(projects.map(({ id, slug, title, question, style }) => ({ id, slug, title, question, style })), null, 1) + ';\n');
+// pages a map section can open besides the projects
+const pages = [...sections.map(s => ({ id: s.id, title: s.title, href: '#' + s.id })), { id: 'cv', title: 'CV', href: me.cv }];
+// the browser reads map-config.js itself, so the map can change without a rebuild; here it is only checked
+const raw = fs.readFileSync('assets/js/map-config.js', 'utf8'), config = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)), styles = [...fs.readFileSync('assets/js/styles.js', 'utf8').matchAll(/^  \{ id: '(\w+)'/gm)].map(m => m[1]), known = [...projects, ...pages].map(p => p.id);
+if (!Array.isArray(config.sections) || config.sections.length < 2 || config.sections.length > 12) throw Error('map-config.js needs 2 to 12 sections');
+config.sections.forEach((s, i) => { if (!styles.includes(s.style)) throw Error(`Section ${i + 1}: there is no style called "${s.style}"`); if (s.page && !known.includes(s.page)) throw Error(`Section ${i + 1}: there is no page called "${s.page}"`); if (s.page && config.sections.findIndex(x => x.page === s.page) !== i) throw Error(`Two sections open "${s.page}"`); });
+const js = (k, v) => `window.${k} = ${JSON.stringify(v, null, 1)};\n`;
+fs.writeFileSync('assets/js/projects.js', '/* Written by build.mjs from content.mjs. Do not edit. */\n' + js('PROJECTS', projects.map(({ id, slug, title, question, note }) => ({ id, slug, title, question, note }))) + js('PAGES', pages));
 const ver = f => createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 8), asset = (root, f) => `${root}assets/${f}?v=${ver('assets/' + f)}`;
 
 const page = ({ root, path, title, description, body, script, type = 'website', extra = '' }) => `<!doctype html>
@@ -28,7 +35,7 @@ const page = ({ root, path, title, description, body, script, type = 'website', 
 <link rel="icon" href="${root}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="${root}assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${asset(root, 'css/site.css')}">
-${extra}${['map-data', 'map', 'projects', 'atlas', script].map(s => `<script defer src="${asset(root, `js/${s}.js`)}"></script>`).join('\n')}
+${extra}${['map-data', 'map', 'projects', 'map-config', 'styles', 'atlas', script].map(s => `<script defer src="${s === 'map-config' ? `${root}assets/js/${s}.js` : asset(root, `js/${s}.js`)}"></script>`).join('\n')}
 </head>
 <body>
 <a class="skip" href="#main">Skip to text</a>
@@ -36,10 +43,10 @@ ${body}
 </body>
 </html>
 `;
-const map = `<div class="side" id="map"><p class="hint" id="hint"></p><a class="osm" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></div>`;
+const map = `<div class="side" id="map"><a class="osm" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></div>`;
 const contact = `<footer id="contact"><a class="mail" href="mailto:${me.email}">${me.email}</a>
 <ul>${[...me.links, ['CV', me.cv]].map(([t, u]) => `<li><a href="${esc(u)}">${esc(t)}</a></li>`).join('')}</ul>
-<small>${esc(me.fullName)}, ${esc(me.place)}. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL. AI outlines on the map are simulated.</small></footer>`;
+<small>${esc(me.fullName)}, ${esc(me.place)}. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.<span id="simulated"> AI outlines on the map are simulated.</span></small></footer>`;
 
 const ld = { '@context': 'https://schema.org', '@type': 'Person', name: me.fullName, alternateName: me.name, url: me.url, email: 'mailto:' + me.email, jobTitle: 'PhD Candidate', affiliation: { '@type': 'CollegeOrUniversity', name: 'NYU Tandon School of Engineering' }, sameAs: me.links.map(l => l[1]) };
 fs.writeFileSync('index.html', page({ root: '', path: '/', title: `${me.name}, PhD Candidate at NYU Tandon`, description: me.statement, script: 'home', type: 'profile',
@@ -51,14 +58,14 @@ fs.writeFileSync('index.html', page({ root: '', path: '/', title: `${me.name}, P
 <h1>${esc(me.statement)}</h1>
 <div class="who"><img src="assets/img/portrait.jpg" width="84" height="84" alt="Portrait of ${esc(me.name)}"><p><b>${esc(me.name)}</b>${rich(me.role)}</p></div>
 </section>
-<section id="projects"><h2>Projects on the map</h2>
+<section id="projects"><h2>Projects</h2>
 <ul class="list">
-${projects.map(p => `<li><a href="projects/${p.slug}/" data-id="${p.id}"><canvas class="swatch s-${p.id}" width="144" height="144" aria-hidden="true"></canvas><span><b>${esc(p.title)}</b><i>${esc(p.kind)}</i></span></a></li>`).join('\n')}
+${projects.map(p => `<li><a href="projects/${p.slug}/" data-id="${p.id}"><canvas class="swatch" width="144" height="144" aria-hidden="true"></canvas><span><b>${esc(p.title)}</b><i>${esc(p.kind)}</i></span></a></li>`).join('\n')}
 </ul></section>
 ${sections.map(s => `<section class="sec" id="${s.id}"><h2>${esc(s.title)}</h2>\n${para(s.text)}</section>`).join('\n')}
 ${contact}
 </main>
-${map.replace('id="hint">', `id="hint">${esc(ui.hint)}`)}
+${map}
 </div>` }));
 
 const demo = {
@@ -78,7 +85,7 @@ ${demo[p.id] || ''}
 ${p.links ? `<p class="links">${p.links.map(([t, u]) => `<a href="${esc(u)}">${esc(t)}</a>`).join('')}</p>` : ''}</article>
 <nav class="next" aria-label="Other projects"><a href="../${at(-1).slug}/">Previous: ${esc(at(-1).title)}</a><a href="../${at(1).slug}/">Next: ${esc(at(1).title)}</a></nav>
 </main>
-${map.replace('id="hint">', `id="hint" aria-live="polite">${esc(p.style)}`)}
+${map.replace('id="map">', 'id="map"><p class="hint" id="hint" aria-live="polite"></p>')}
 </div>` }));
 });
 
