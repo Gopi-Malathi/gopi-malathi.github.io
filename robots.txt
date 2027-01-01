@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gopi-malathi.github.io/sitemap.xml
